@@ -153,8 +153,11 @@ python3 scripts/check_review_evidence.py <PR-number>
    to force the walk further back.
 
 What the checker does **not** prove: that a distinct identity wrote the review.
-The same account can commit the file. Mechanical independent-review enforcement
-is a known open gap (issue #61). The independence obligation is therefore on
+The same account can commit the file. This checker *is* Option B of issue #61
+("Add enforceable main integration gate"), which is now **closed** — note that
+`README.md`, `state/CURRENT.md`, and the script's own docstring all still refer
+to #61 as an open gap; the issue closed, the residual limitation did not. The
+independence obligation is therefore on
 you: an owner never approves their own substantive work, and a rotation
 successor that inherited the author's in-flight context is not independent
 either
