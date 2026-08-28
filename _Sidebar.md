@@ -1,9 +1,9 @@
-### MAPS_Lean Wiki
+### MAPS_L Wiki
 
-- [[How to use MAPS_Lean|Home]]
-- [[Capability Status]]
+- [[Agent Start Here|Home]]
 - [[First Task Walkthrough]]
+- [[Capability Status]]
 
-Living sources of truth live in the
-[repo](https://github.com/BigCatMellow/MAPS_Lean), not here. When this wiki and
-a repo file disagree, the repo file wins.
+The wiki is orientation/navigation only. Live authority and execution truth
+remain in the target project and the
+[MAPS_Lean repository](https://github.com/BigCatMellow/MAPS_Lean).

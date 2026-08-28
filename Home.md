@@ -1,202 +1,222 @@
-# How to use MAPS_Lean
+# MAPS_L — Agent Start Here
 
-Entry point for a fresh agent or session with **zero prior context** on this
-repository. Read this page, then follow the links. Everything below was checked
-against the actual repository state on `main` (`f02ed62`, PR #163) on
-2026-08-24 — but this is a wiki page, not the code tree: **when this page and a
-file in the repo disagree, the repo file wins.** Prefer the linked living file
-over anything summarized here.
+This wiki is the **orientation surface for a fresh agent**. It teaches you how to
+enter and use MAPS_L. It is **not an authority store** and must not become a
+second operating contract.
 
-Companion pages:
+If this wiki disagrees with the target project's live instructions or with
+[`AGENTS.md`](https://github.com/BigCatMellow/MAPS_Lean/blob/main/AGENTS.md)
+while working inside the MAPS_Lean repository, follow the higher/current source
+and treat the wiki text as stale.
 
-- [[Capability Status]] — honest (a)/(b)/(c) status per subsystem.
-- [[First Task Walkthrough]] — concrete "pick up work and land a PR" recipe.
+## If someone points you here and says “use MAPS_L”
 
----
+Do this before broad reading:
 
-## 1. What MAPS_Lean actually is
-
-MAPS_Lean is a **provider-neutral operating system around capable AI coding
-agents** — not an agent, not a framework you import, not a product. It is a Git
-repository containing (i) a Python runtime under `runtime/` that holds task
-truth in SQLite, recommends routing, records run/session lineage, and enforces a
-few deterministic execution-integrity checks; (ii) a set of written operating
-procedures under `playbook/`; and (iii) a durable work record under `work/`
-(tasks, notes, roadmaps, reviews, decisions). Its stated design thesis is:
-*do not ask intelligence to solve what determinism, interface design,
-packaging, reproducibility, evidence, or policy can solve more reliably.*
-
-The responsibility split it enforces (from
-[README.md](https://github.com/BigCatMellow/MAPS_Lean/blob/main/README.md)):
+1. **Identify the target project and objective.** Do not assume the MAPS_Lean
+   repository itself is the target.
+2. **Recover the target project's authority and live state.** Read its local
+   agent instructions, approved roadmap/project scope, active task, and current
+   evidence as applicable.
+3. **Use MAPS_L as the operating method.** Preserve the target project's
+   authority; do not import MAPS_Lean-specific permissions or repository rules
+   into another project.
+4. **If you are working on MAPS_Lean itself**, follow the canonical
+   [`docs/FIRST_RUN.md`](https://github.com/BigCatMellow/MAPS_Lean/blob/main/docs/FIRST_RUN.md)
+   route and read
+   [`AGENTS.md`](https://github.com/BigCatMellow/MAPS_Lean/blob/main/AGENTS.md)
+   first.
+5. Read only the MAPS_L method your work needs. The normal reading budget is:
 
 ```text
-SQLite      = task truth / ownership / evidence
-LangGraph   = routing recommendation + checkpoint memory
-hcom        = communication / session control
-RnS         = recovery of known active sessions
-helpers     = bounded delegated work
-integrity   = frozen execution contract + proof; no new authority
-Markdown    = durable human-readable project record
+target authority + approved roadmap/task + one relevant MAPS_L method
 ```
 
-**Capability is not authority.** A router recommendation, an open session, a
-helper result, or a run manifest never by itself changes MAPS task truth.
-
-### What it explicitly is NOT
-
-§7 of the master roadmap
-([00-MASTER-MAPS-CAPABILITY-ROADMAP.md](https://github.com/BigCatMellow/MAPS_Lean/blob/main/work/roadmaps/00-MASTER-MAPS-CAPABILITY-ROADMAP.md))
-records ten architectures rejected **by default**, so future agents stop
-re-proposing them without new evidence:
-
-| § | Rejected by default |
-|---|---|
-| 7.1 | A large persistent `mapd` supervisor daemon |
-| 7.2 | A second task/session authority database |
-| 7.3 | A fixed permanent agent roster |
-| 7.4 | Persona-heavy specialist definitions as the primary mechanism |
-| 7.5 | Always-on autonomous self-refinement (improvement stays proposal-only) |
-| 7.6 | A giant knowledge graph/library by default |
-| 7.7 | Semantic retrieval by default (pending frozen evidence) |
-| 7.8 | Universal container/microVM per worker |
-| 7.9 | Continuous discovery / "process police" agents |
-| 7.10 | MCP everywhere / every tool to every worker |
-
-"Rejected by default" means *bring new evidence, not new enthusiasm*. If your
-idea is on this list, that is a design decision to argue against explicitly, not
-an oversight to helpfully fill in.
+Do not read the whole wiki/playbook as a prerequisite ritual.
 
 ---
 
-## 2. Standing rules you must follow before touching anything
+## What MAPS_L is
 
-The authoritative version of these is
-[AGENTS.md](https://github.com/BigCatMellow/MAPS_Lean/blob/main/AGENTS.md) —
-read it, it is short. The operationally load-bearing subset:
+MAPS_L is a provider-neutral operating system for reliable agentic work. Its
+purpose is to make capable agents easier to direct, coordinate, verify, recover,
+and continue across tasks without replacing judgment with ceremony.
 
-1. **Worktree isolation for any writable work.** Never run `git checkout`,
-   `git stash`, `git clean`, `git reset --hard`, or `gh pr checkout` in a shared
-   clone on behalf of dispatched work. Get your own `git worktree` on your own
-   branch, do all edits/commits/pushes there, remove it only *after* the push/PR
-   succeeds. This exists because the alternative was tried and destroyed another
-   lane's uncommitted work twice in one session. Full recipe:
-   [playbook/WORKTREE_ISOLATION.md](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/WORKTREE_ISOLATION.md).
-2. **Never push directly to `main`.** `main` is branch-protected: PR-only,
-   required status checks, no force-push, no delete. Everything lands as a PR.
-3. **Never self-certify.** "An owner never approves their own substantive work"
-   (AGENTS.md §Authority and ownership). A reviewer must be independent of the
-   author — a different session *name* is not sufficient (see
-   [playbook/TASK_LIFECYCLE.md](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/TASK_LIFECYCLE.md)
-   §Review independence).
-4. **Every PR needs a committed review-evidence file** at
-   `work/reviews/pr-<N>-review-evidence.md`, checked in CI. Format and its
-   sharp edges are in [[First Task Walkthrough]] — read that before writing one,
-   the parser is stricter and dumber than it looks.
-5. **No destructive/irreversible action without explicit operator approval.**
-   The one remaining migration action in the repo — deleting the top-level
-   `legacy/` tree — is deliberately blocked on exactly this and has been for
-   months. Do not "helpfully" do it.
-6. **Do not silently expand scope, and do not manufacture work after success.**
-   AGENTS.md's negative operating contract is ten numbered rules; items 4 and 10
-   are the ones agents break most.
+The core idea is:
+
+> Use intelligence for judgment; use explicit contracts, deterministic state,
+> evidence, and interfaces for the things that should not depend on memory or
+> improvisation.
+
+MAPS_L can be used at three depths. Use the **smallest depth that solves the
+actual coordination problem**:
+
+| Depth | Use when | Typical pieces |
+| --- | --- | --- |
+| **Method-only** | One agent or a small bounded task | objective, DONE, task boundary, verification, one relevant playbook method |
+| **Orchestrated** | Multi-agent, multi-task, or long-lived work | roadmap, orchestration operator, bounded agent slots, task records, handoffs, independent review |
+| **Runtime-backed** | Concurrent/resumable work needs durable machine state | SQLite task truth, LangGraph routing, hcom transport, RnS recovery, execution-integrity binding |
+
+Do not install or invoke the full control plane merely because it exists.
 
 ---
 
-## 3. How work is structured here
+## The control relationship
 
-| Question | Living source of truth |
-|---|---|
-| What are the operating rules? | [AGENTS.md](https://github.com/BigCatMellow/MAPS_Lean/blob/main/AGENTS.md) |
-| Which procedure do I use for X? | [playbook/INDEX.md](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/INDEX.md) — a "Need → Use → Do not confuse it with" table over 25 method docs |
-| What is the current status of every capability? | [work/roadmaps/CAPABILITY_CHECKLIST.md](https://github.com/BigCatMellow/MAPS_Lean/blob/main/work/roadmaps/CAPABILITY_CHECKLIST.md) |
-| What's the overall plan / what was rejected? | [work/roadmaps/00-MASTER-MAPS-CAPABILITY-ROADMAP.md](https://github.com/BigCatMellow/MAPS_Lean/blob/main/work/roadmaps/00-MASTER-MAPS-CAPABILITY-ROADMAP.md) |
-| Where do things actually stand *right now*? | The newest `work/notes/<date>-roadmap-trajectory-check-N.md` — currently [pass #7](https://github.com/BigCatMellow/MAPS_Lean/blob/main/work/notes/2026-08-24-roadmap-trajectory-check-7.md) (PR #163) |
-| How do I shape/own/close a task? | [playbook/TASK_LIFECYCLE.md](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/TASK_LIFECYCLE.md) + [templates/task.md](https://github.com/BigCatMellow/MAPS_Lean/blob/main/templates/task.md) |
-| Is my instruction set good enough to dispatch? | [playbook/AGI_STANDARD.md](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/AGI_STANDARD.md) |
-| Live PR/CI/queue state | GitHub itself, per [work/coordination/README.md](https://github.com/BigCatMellow/MAPS_Lean/blob/main/work/coordination/README.md) — **not** any Markdown file |
+MAPS_L separates **authority**, **orchestration**, and **execution**:
 
-Directory conventions:
+```text
+human owner / approved project authority
+                 ↓
+       orchestration operator
+        ↓        ↓        ↓
+    agent slot agent slot agent slot
+        \        |        /
+          returned work
+                 ↓
+       orchestration operator
+   reconcile → decide → act/dispatch again
+                 ↓
+       verify acceptance criteria
+          ↙             ↘
+      complete        escalate
+```
 
-- `work/tasks/<short-name>.md` — one task contract per consequential piece of
-  work (owner, inputs, output boundary, acceptance criteria, verification, stop
-  conditions). Created from `templates/task.md`. These record individual task
-  history and **do go stale** — the checklist is the non-stale surface.
-- `work/notes/<date>-<topic>.md` — design notes and trajectory checks. This repo
-  has a strong, working pattern of **design-note PR first, then a separately
-  scoped implementation PR** (e.g. #154→#160, #161→#162 implementation pending).
-- `work/reviews/pr-<N>-review-evidence.md` — required per PR, CI-enforced.
-- `work/decisions/`, `work/insights/`, `work/handoffs/` — durable records that
-  outlive a session.
-- `runtime/` — the actual Python. `tests/` — 75 test modules run by CI.
-- `legacy/` — historical archive, **not** an execution dependency. Do not read
-  it unless an active document links a specific file for a specific reason.
+### Human owner
 
-Two files loudly warn you not to trust their own numbers:
-[README.md](https://github.com/BigCatMellow/MAPS_Lean/blob/main/README.md)
-("Do not trust a PR number or test count in this README as current") and
-[state/CURRENT.md](https://github.com/BigCatMellow/MAPS_Lean/blob/main/state/CURRENT.md)
-("a durable orientation snapshot, not a live status board"). Believe those
-warnings; they are accurate.
+Defines the objective and approves the project/roadmap permission envelope.
+Fresh human reauthorization is for a **true boundary crossing**, not routine
+child tasks, checkpoints, reviews, or “continue?” prompts.
 
----
+### Orchestration operator
 
-## 4. Your first task
+The accountable director for the parent scope. It owns decomposition, dispatch,
+supervision, recovery, reconciliation, verification, and the next-action
+choice. **Delegation transfers execution, never ownership.**
 
-See [[First Task Walkthrough]] for the full step-by-step. The short version:
+While authorized actionable work remains, the operator continues driving the
+parent scope. A finished child task is a reconciliation point, not a default
+pause for the human.
 
-1. Read `AGENTS.md`, then the newest roadmap-trajectory-check note in
-   `work/notes/` — its §5 "Horizon report" names, in ranked order, what to pick
-   up next and why.
-2. Create a `git worktree` (never work in the shared clone).
-3. Make the smallest change that satisfies the acceptance criteria.
-4. Run the suite: `python -m unittest discover -s tests -v` and
-   `python -m runtime.smoke --with-langgraph`.
-5. Open a PR, get an **independent** reviewer, commit their
-   `work/reviews/pr-<N>-review-evidence.md`, verify with
-   `python3 scripts/check_review_evidence.py <N>`.
+### Agent slots
+
+Subordinate execution resources for bounded work: implementation, research,
+inspection, reproduction, review, classification, or another clearly scoped
+job. They return evidence/results to the operator; they do not silently take
+ownership of the parent scope or declare the whole project complete.
 
 ---
 
-## 5. Where the truthful capability inventory lives
+## The MAPS_L operating loop
 
-[work/roadmaps/CAPABILITY_CHECKLIST.md](https://github.com/BigCatMellow/MAPS_Lean/blob/main/work/roadmaps/CAPABILITY_CHECKLIST.md)
-is the single cross-roadmap status surface. Its vocabulary is exactly three
-labels — do not invent others:
+Use this as the default mental model:
 
-- `DONE` — implemented, tested, merged to `main`.
-- `IN PROGRESS` — real code/tests exist, but the phase's own stated exit gate is
-  not met yet (the evidence column says why).
-- `NOT STARTED` — no corresponding code; roadmap prose only.
+```text
+RECOVER REALITY
+      ↓
+DEFINE OUTCOME + DONE
+      ↓
+SHAPE BOUNDED WORK / AGI CHECK
+      ↓
+SELECT WORKER + DISPATCH OR ACT
+      ↓
+EXECUTE + OBSERVE EVIDENCE
+      ↓
+VERIFY / REVIEW
+      ↓
+RECONCILE INTO PARENT STATE
+      ↓
+next authorized work? ── yes ──> shape/dispatch again
+      │
+      no
+      ↓
+PARENT COMPLETE
 
-As of trajectory-check pass #7 (2026-08-24), the master inventory §7 (35 items,
-6.1–6.35) recounted directly from the table stood at **16 DONE / 13 IN PROGRESS
-/ 6 NOT STARTED**, unchanged from pass #6.
+true authority boundary anywhere → isolate affected branch → escalate
+```
 
-> **This count will be stale by the time you read it.** It is a dated snapshot,
-> not a live counter. Re-count from the checklist file itself; the checklist's
-> own header says a status there "is a snapshot, not authority."
+Each operator cycle should create a meaningful state transition: act, dispatch,
+reconcile, verify, recover, re-plan, resolve a dependency, or escalate a specific
+boundary blocker. Repeated narration, observation, or waiting without a defined
+dependency is not progress.
 
-See [[Capability Status]] for the (a)/(b)/(c) reader-facing breakdown of what
-that actually means for each subsystem.
+For a concrete pass through this loop, use [[First Task Walkthrough]].
 
 ---
 
-## 6. This project audits itself, and expects you to
+## How to choose the right MAPS_L method
 
-MAPS_Lean's own standing practice is periodic
-[roadmap trajectory checks](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/ROADMAP_TRAJECTORY_CHECK.md):
-step back across an arc of merged PRs, **re-verify rather than re-read**
-checklist rows against real code, name what changed the picture, and decide
-pivot-or-continue in writing. Seven passes have been run.
+The canonical method index is
+[`playbook/INDEX.md`](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/INDEX.md).
+It is navigation, not another constitution.
 
-These checks routinely find and publish real, unflattering gaps. The canonical
-example, still open: `RecoverySupervisor.tick()` — the recovery entry point —
-has **zero production invocations**. `grep -rn "RecoverySupervisor(\|\.tick("
-runtime/` returns nothing outside `tests/` (re-verified on `f02ed62` while
-writing this page). The design to fix it merged as PR #162; the implementation
-has not landed yet.
+Common routes:
 
-Write in that register. A design note that honestly says "this is not wired"
-is worth more here than a status label flipped to `DONE` early — pass #7
-explicitly verified that neither design-only PR moved any status label, and
-called that correct.
+| Need | Start with |
+| --- | --- |
+| Start a durable project | [`PROJECT_BOOTSTRAP.md`](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/PROJECT_BOOTSTRAP.md) |
+| Turn a normal request into an executable contract | [`REQUEST_COMPILATION.md`](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/REQUEST_COMPILATION.md) |
+| Check whether a consequential task is clear enough | [`AGI_STANDARD.md`](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/AGI_STANDARD.md) |
+| Run a task through ownership/review/completion | [`TASK_LIFECYCLE.md`](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/TASK_LIFECYCLE.md) |
+| Use helpers / subordinate agents | [`HELPERS_AND_COMMUNICATION.md`](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/HELPERS_AND_COMMUNICATION.md) |
+| Choose a worker/model/harness | [`MODEL_CAPABILITY_ROUTING.md`](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/MODEL_CAPABILITY_ROUTING.md) |
+| Decide whether the next self-selected task is actually useful | [`PROGRAM_STEERING.md`](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/PROGRAM_STEERING.md) |
+| Reassess a multi-task roadmap | [`ROADMAP_TRAJECTORY_CHECK.md`](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/ROADMAP_TRAJECTORY_CHECK.md) |
+| Use the runtime/control plane | [`CONTROL_PLANE.md`](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/CONTROL_PLANE.md) |
+
+Start with one. Follow a second only when a distinct concern actually requires
+it.
+
+---
+
+## What the runtime does — and does not do
+
+```text
+SQLite      = mutable task truth / claims / lifecycle / review evidence
+LangGraph   = deterministic next-route selection + checkpoint state
+hcom        = communication / session transport
+RnS         = bounded recovery of known active sessions
+helpers     = bounded delegated work
+integrity   = frozen execution contract + proof
+Markdown    = durable human-readable roadmap, task, decision, evidence, handoff
+```
+
+None of these components creates project permission by itself. A route,
+message, helper result, session, or runtime capability is not authority.
+
+See [[Capability Status]] before assuming a particular runtime capability is
+production-wired.
+
+---
+
+## Do not make these mistakes
+
+- Do **not** treat this wiki as a competing rulebook.
+- Do **not** import MAPS_Lean repository-specific permissions into another
+  project.
+- Do **not** treat delegation as completion.
+- Do **not** ask the human to approve every child task or normal continuation
+  inside an already approved envelope.
+- Do **not** let a worker silently become parent owner.
+- Do **not** call a parent complete while actionable work, active assignments,
+  unreconciled results, recoverable blockers, unmet criteria, or required review
+  remain.
+- Do **not** chain-read methods by default.
+- Do **not** create a second mutable source of truth when canonical state exists.
+- Do **not** mistake a designed/tested capability for a production-wired one.
+- Do **not** manufacture new work after genuine parent completion.
+
+---
+
+## If you are developing MAPS_Lean itself
+
+Use the repository's own first-run path rather than relying on wiki summaries:
+
+1. [`AGENTS.md`](https://github.com/BigCatMellow/MAPS_Lean/blob/main/AGENTS.md)
+2. approved roadmap/project + active task
+3. current state/handoff only when continuation requires it
+4. control-plane docs only when relevant
+5. one method from [`playbook/INDEX.md`](https://github.com/BigCatMellow/MAPS_Lean/blob/main/playbook/INDEX.md)
+
+Then use [[First Task Walkthrough]] for the practical operator loop. Live
+capability state belongs in the repository, not in a dated wiki snapshot.
